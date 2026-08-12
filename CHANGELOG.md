@@ -23,10 +23,12 @@
 - **代码简化**: `FolderSizeCalculator` 移除 `state` 中间变量改用目标类型 new 内联; `SettingsStore.SaveSettingsAsync` 的 `JsonObject` 构建后直接链式调用 `ToJsonString`, 移除中间变量 (纯重构, 无行为变化)
 - **MSBuild 属性重命名**: `Directory.Build.props` 中自定义的 `ProductName` / `Author` 重命名为 .NET SDK 约定属性 `Product` / `Authors`, `AssemblyMetadata` 键同步更新; Android csproj 的 ApplicationId / ApplicationIdTitle / 签名别名引用同步; 设置视图的 `SettingsViewModel` 元数据读取与 `SettingsView.axaml` 绑定同步重命名 (纯重构, 无行为变化)
 - **InternalsVisibleTo 集中管理**: 各项目 csproj 中手写的 `InternalsVisibleTo` 声明移除, 统一由 `Directory.Build.props` 根据项目名自动为非测试项目添加指向 `$(MSBuildProjectName).Tests` 的 `InternalsVisibleTo` (纯重构, 无行为变化)
+- **测试结果入库**: `.gitignore` 由忽略整个 `TestResults/` 目录调整为忽略其内容但保留 `*.trx` 测试结果文件, 支持测试报告随仓库留存
 
 ### Fixed
 
 - **UI.Shared 测试在干净环境下的文件写入**: `SettingsStoreTests` / `HistoriesStoreTests` 备份文件前先创建 `Constants.AppDataDirectory` 目录, 修复 CI 等全新环境中 AppData 目录不存在时设置/历史记录写入失败导致断言读文件报错
+- **ServiceProvider 生命周期**: CLI `Program` 由内联 `BuildServiceProvider().GetRequiredService<App>()` 改为 `using var` 持有容器后延迟解析 `App`, 避免容器在 `RunAsync` 期间被提前回收; 桌面 `Program` / 安卓 `MainApplication` 统一先以 `using var` 持有容器再赋值 `App.Services`, 确保容器及文件日志等托管资源生命周期可控
 
 ---
 

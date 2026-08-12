@@ -49,11 +49,12 @@ public class MainApplication : AvaloniaAndroidApplication<App>
             .AddUIShared()
             .AddSingleton<IStorageAccessService, StorageAccessService>();
 
-        App.Services = (AndroidEnvironment.IsExternalStorageManager
+        using var serviceProvider = (AndroidEnvironment.IsExternalStorageManager
             ? services.AddLogging(b => b.AddFile(Constants.LatestLogFilePath, o => o.MinLevel = level))
             : services.AddLogging())
             .BuildServiceProvider();
 
+        App.Services = serviceProvider;
         return base.CustomizeAppBuilder(builder).WithInterFont();
     }
 }

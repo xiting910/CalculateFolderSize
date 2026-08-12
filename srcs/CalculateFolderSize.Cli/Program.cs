@@ -20,7 +20,7 @@ file static class Program
             .AddJsonFile("appsettings.json", optional: true)
             .Build();
 
-        var app = new ServiceCollection()
+        using var service = new ServiceCollection()
             .AddLogging()
             .AddSingleton<IConfiguration>(configuration)
             .AddCore()
@@ -29,9 +29,8 @@ file static class Program
             .AddSingleton<IPathNormalizer, PathNormalizer>()
             .AddSingleton<IUserInputProcessor, UserInputProcessor>()
             .AddSingleton<App>()
-            .BuildServiceProvider()
-            .GetRequiredService<App>();
+            .BuildServiceProvider();
 
-        await app.RunAsync();
+        await service.GetRequiredService<App>().RunAsync();
     }
 }

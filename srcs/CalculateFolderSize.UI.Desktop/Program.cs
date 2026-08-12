@@ -35,7 +35,7 @@ file static class Program
             level = LogLevel.Information;
         }
 
-        App.Services = new ServiceCollection()
+        using var service = new ServiceCollection()
             .AddLogging(builder => builder.AddFile(Constants.LatestLogFilePath, o => o.MinLevel = level))
             .AddSingleton<IConfiguration>(configuration)
             .AddCore()
@@ -43,6 +43,7 @@ file static class Program
             .AddSingleton<IStorageAccessService, DesktopStorageAccessService>()
             .BuildServiceProvider();
 
+        App.Services = service;
         return AppBuilder.Configure<App>()
             .UsePlatformDetect()
             .WithInterFont()
